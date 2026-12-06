@@ -535,44 +535,134 @@ int amis_communs(Noeud *racine, const Utilisateur *a, const Utilisateur *b)
     return n;
 }
 
+/* ================================================================== */
+/*  Statistiques                                                       */
+/* ================================================================== */
+
 typedef struct {
-    int nb_users, nb_pubs, total_amis;
-    const Utilisateur *populaire;
+    int nb_users, nb_pubs, total_amis, total_abos;
 } Stats;
 
-static void collecter(const Noeud *n, Stats *s)
+/* Nombre d'utilisateurs abonnés à l'ID donné */
+static int compter_abonnes(const Noeud *n, int id)
 {
-    if (!n) return;
-    s->nb_users++;
-    s->nb_pubs += n->u.nb_publications;
-    s->total_amis += liste_taille(n->u.amis);
-    if (!s->populaire ||
-        liste_taille(n->u.amis) > liste_taille(s->populaire->amis))
-        s->populaire = &n->u;
-    collecter(n->gauche, s);
-    collecter(n->droite, s);
+    if (!n) return 0;
+    return (liste_contient(n->u.abonnements, id) ? 1 : 0)
+         + compter_abonnes(n->gauche, id)
+         + compter_abonnes(n->droite, id);
 }
 
-static int hauteur(const Noeud *n)
+/* critere : 0 = amis, 1 = abonnés, 2 = publications */
+static int valeur(const Noeud *racine, const Utilisateur *u, int critere)
 {
-    int g, d;
+    if (critere == 0) return liste_taille(u->amis);
+    if (critere == 1) return compter_abonnes(racine, u->id);
+    return u->nb_publications;
+}
+
+static void totaux(const Noeud *n, Stats *s)
+{
+    if (!n) return;
+    totaux(n->gauche, s);
+    s->nb_users++;
+    s->nb_pubs    += n->u.nb_publications;
+    s->total_amis += liste_taille(n->u.amis);
+    s->total_abos += liste_taille(n->u.abonnements);
+    totaux(n->droite, s);
+}
+
+static int maximum(const Noeud *racine, const Noeud *n, int critere)
+{
+    int m, g, d;
     if (!n) return 0;
-    g = hauteur(n->gauche);
-    d = hauteur(n->droite);
-    return 1 + (g > d ? g : d);
+    m = valeur(racine, &n->u, critere);
+    g = maximum(racine, n->gauche, critere);
+    d = maximum(racine, n->droite, critere);
+    if (g > m) m = g;
+    if (d > m) m = d;
+    return m;
+}
+
+/* Affiche tous les utilisateurs qui ont la valeur maximale (ex aequo) */
+static void noms_au_max(const Noeud *racine, const Noeud *n,
+                        int critere, int max, int *nb)
+{
+    if (!n) return;
+    noms_au_max(racine, n->gauche, critere, max, nb);
+    if (valeur(racine, &n->u, critere) == max) {
+        printf("%s%s [%d]", *nb ? ", " : "", n->u.nom, n->u.id);
+        (*nb)++;
+    }
+    noms_au_max(racine, n->droite, critere, max, nb);
+}
+
+static void afficher_leader(const Noeud *racine, const char *titre,
+                            int critere, const char *unite)
+{
+    int nb = 0;
+    int max = maximum(racine, racine, critere);
+    printf("  %s : ", titre);
+    if (max == 0) {
+        printf("(aucun)\n");
+        return;
+    }
+    noms_au_max(racine, racine, critere, max, &nb);
+    printf(" (%d %s)\n", max, unite);
 }
 
 void afficher_statistiques(const Noeud *racine)
 {
-    Stats s = {0, 0, 0, NULL};
-    collecter(racine, &s);
-    printf("Statistiques du réseau\n");
-    printf("  Utilisateurs          : %d\n", s.nb_users);
-    printf("  Hauteur de l'ABR      : %d\n", hauteur(racine));
-    printf("  Publications totales  : %d\n", s.nb_pubs);
-    if (s.nb_users) {
-        printf("  Amis par utilisateur  : %.2f (moyenne)\n", (double)s.total_amis / s.nb_users);
-        printf("  Plus d'amis           : %s [%d] avec %d ami(s)\n",
-               s.populaire->nom, s.populaire->id, liste_taille(s.populaire->amis));
+    Stats s;
+    memset(&s, 0, sizeof s);
+    totaux(racine, &s);
+
+    printf("========== STATISTIQUES ==========\n");
+    if (s.nb_users == 0) {
+        printf("  (réseau vide)\n");
+        return;
     }
+
+    printf("  Utilisateurs   : %d\n", s.nb_users);
+    printf("  Amitiés        : %d\n", s.total_amis / 2);
+    printf("  Abonnements    : %d\n", s.total_abos);
+    printf("  Publications   : %d\n", s.nb_pubs);
+    printf("----------------------------------\n");
+    afficher_leader(racine, "Plus populaire", 0, "amis");
+    afficher_leader(racine, "Plus suivi    ", 1, "abonnés");
+    afficher_leader(racine, "Plus actif    ", 2, "publications");
+    printf("==================================\n");
+}
+
+/* ---- Profil détaillé d'un utilisateur ---- */
+
+static void lister_abonnes(const Noeud *n, int id, int *nb)
+{
+    if (!n) return;
+    lister_abonnes(n->gauche, id, nb);
+    if (liste_contient(n->u.abonnements, id)) {
+        printf("    - [%d] %s\n", n->u.id, n->u.nom);
+        (*nb)++;
+    }
+    lister_abonnes(n->droite, id, nb);
+}
+
+void afficher_profil(Noeud *racine, const Utilisateur *u)
+{
+    int nb = 0;
+    printf("\n---------- PROFIL ----------\n");
+    printf("  Nom            : %s [%d]\n", u->nom, u->id);
+    printf("  Nombre de publications   : %d\n", u->nb_publications);
+    if (u->publications)
+        printf("  Dernière publication     : %s\n", u->publications->contenu);
+
+    printf("  Amis (%d) :\n", liste_taille(u->amis));
+    afficher_liste_noms(racine, u->amis);
+
+    printf("  Abonnements (%d) :\n", liste_taille(u->abonnements));
+    afficher_liste_noms(racine, u->abonnements);
+
+    printf("  Abonnés (%d) :\n", compter_abonnes(racine, u->id));
+    lister_abonnes(racine, u->id, &nb);
+    if (nb == 0) printf("    (aucun)\n");
+    printf("----------------------------\n");
 }

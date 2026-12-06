@@ -47,6 +47,7 @@ static Noeud *demander_utilisateur(Noeud *racine, const char *invite)
 
     return n;
 }
+
 static void afficher_menu(void)
 {
     printf("\n");
@@ -56,11 +57,11 @@ static void afficher_menu(void)
     printf("  2. Gestion des relations\n");
     printf("  3. Publications et Timeline\n");
     printf("  4. Analyses du reseau\n");
-    printf("  5. Gestion des donnees\n");
     printf("----------------------------------------\n");
     printf("  0. Quitter\n");
     printf("========================================\n");
 }
+
 static void afficher_sous_menu(int categorie)
 {
     printf("\n");
@@ -105,19 +106,25 @@ static void afficher_sous_menu(int categorie)
             printf(" 15. Amis communs\n");
             printf(" 16. Statistiques\n");
             break;
-
-        case 5:
-            printf("========================================\n");
-            printf("          GESTION DES DONNEES\n");
-            printf("========================================\n");
-            printf(" 17. Sauvegarder\n");
-            break;
     }
 
     printf("----------------------------------------\n");
     printf("  0. Retour au menu principal\n");
     printf("========================================\n");
 }
+
+static const char *nom_categorie(int c)
+{
+    switch (c)
+    {
+        case 1: return "Gestion des utilisateurs";
+        case 2: return "Gestion des relations";
+        case 3: return "Publications et Timeline";
+        case 4: return "Analyses du reseau";
+        default: return "";
+    }
+}
+
 static int operation_valide(int categorie, int choix)
 {
     switch (categorie)
@@ -134,43 +141,54 @@ static int operation_valide(int categorie, int choix)
         case 4:
             return choix >= 14 && choix <= 16;
 
-        case 5:
-            return choix == 17;
-
         default:
             return 0;
     }
 }
+
 int main(void)
 {
+    system("chcp 65001 > nul"); 
     Noeud *racine = charger_tout();
-
     int choix = -1;
-    int categorie;
+    int categorie = 0;   
 
     if (!racine)
         printf("\nAucune donnee trouvee : reseau vide.\n");
 
     while (1)
     {
-        afficher_menu();
-        categorie = lire_entier("Votre choix : ");
         if (categorie == 0)
-            break;
-        if (categorie < 1 || categorie > 5)
         {
-            printf("\n  -> Categorie invalide.\n");
-            continue;
+            afficher_menu();
+            categorie = lire_entier("Votre choix : ");
+
+            if (categorie == 0)
+                break;                  
+
+            if (categorie < 1 || categorie > 4)
+            {
+                printf("\n  -> Categorie invalide.\n");
+                categorie = 0;
+                continue;
+            }
         }
+
         afficher_sous_menu(categorie);
         choix = lire_entier("Votre operation : ");
-        if (choix == 0)
+
+        if (choix == 0)                
+        {
+            categorie = 0;
             continue;
+        }
+
         if (!operation_valide(categorie, choix))
         {
             printf("\n  -> Operation invalide pour cette categorie.\n");
-            continue;
+            continue;                 
         }
+
         switch (choix)
         {
             case 1:
@@ -330,44 +348,76 @@ int main(void)
             {
                 Noeud *n = demander_utilisateur(racine, "ID : ");
                 if (n)
-                    suggerer_amis(racine, &n->u);
+                {
+                    int nb = suggerer_amis(racine, &n->u);
+                    if (nb > 0)
+                    {
+                        int id = lire_entier("ID a ajouter comme ami (0 = non) : ");
+                        if (id > 0)
+                            printf(ajouter_ami(racine, n->u.id, id)
+                                ? "  -> Ami ajoute.\n"
+                                : "  -> Impossible : ID invalide ou deja ami.\n");
+                    }
+                }
                 break;
             }
             case 15:
             {
-                Noeud *a = demander_utilisateur(
-                    racine, "Premier ID : ");
+                Noeud *a = demander_utilisateur(racine, "Premier ID : ");
                 Noeud *b = a
                     ? demander_utilisateur(racine, "Second ID : ")
                     : NULL;
                 if (a && b)
+                {
                     amis_communs(racine, &a->u, &b->u);
+
+                    if (a != b && !liste_contient(a->u.amis, b->u.id))
+                    {
+                        char rep[8];
+                        printf("\nAjouter %s comme ami de %s ? (o/n) : ",
+                            b->u.nom, a->u.nom);
+                        lire_ligne("", rep, sizeof rep);
+                        if (rep[0] == 'o' || rep[0] == 'O')
+                            printf(ajouter_ami(racine, a->u.id, b->u.id)
+                                ? "  -> Ami ajoute.\n"
+                                : "  -> Impossible d'ajouter cet ami.\n");
+                    }
+                }
                 break;
             }
             case 16:
             {
                 afficher_statistiques(racine);
+                if (racine)
+                {
+                    int id = lire_entier("ID pour voir le profil (0 = retour) : ");
+                    if (id > 0)
+                    {
+                        Noeud *n = abr_rechercher(racine, id);
+                        if (n)
+                            afficher_profil(racine, &n->u);
+                        else
+                            printf("  -> Utilisateur introuvable.\n");
+                    }
+                }
                 break;
             }
-            case 17:
-            {
-                printf(sauvegarder_tout(racine)
-                    ? "  -> Donnees sauvegardees.\n"
-                    : "  -> Erreur de sauvegarde !\n");
-                break;
-            }
-
         }
-        printf("\nAppuyez sur Entree pour continuer...");
         {
-            char pause[8];
-            lire_ligne("", pause, sizeof pause);
-        }
+            char rep[8];
+            printf("[Entree] = continuer dans \"%s\" | [0] = menu principal : ",
+                   nom_categorie(categorie));
+            fflush(stdout);
+            lire_ligne("", rep, sizeof rep);
 
-    } 
+            if (rep[0] == '0')
+                categorie = 0;         
+        }
+    }
+
     printf("\n");
     if (sauvegarder_tout(racine))
-        printf("Donnees sauvegardees. Au revoir !\n");
+        printf("Donnees sauvegardées. Au revoir !\n");
     else
         printf("Erreur lors de la sauvegarde.\n");
     abr_liberer(racine);

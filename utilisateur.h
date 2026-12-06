@@ -75,5 +75,6 @@ Noeud *charger_tout(void);
 int  suggerer_amis(Noeud *racine, const Utilisateur *u);
 int  amis_communs(Noeud *racine, const Utilisateur *a, const Utilisateur *b);
 void afficher_statistiques(const Noeud *racine);
+void afficher_profil(Noeud *racine, const Utilisateur *u);
 
 #endif
