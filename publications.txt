@@ -1,2 +1,16 @@
-PUB 800 1 ya nour yezzi mel meklaaaaaaa <3 <3<3<3<3<3
-PUB 600 1 jo3et ya amal nheb pincake tw tw tw tw tw tw  tw 
+PUB 100 4 Bonjour tout le monde
+PUB 100 12 Bonne journee a tous
+PUB 200 2 Premier message de Bob
+PUB 200 7 Les Arbres Binaires de Recherche (ABR) sont génial
+PUB 300 3 Qui veut reviser les structures de donnees?
+PUB 300 11 La pile est LIFO, la file est FIFO
+PUB 300 16 Rendez-vous à la bibliotheque
+PUB 400 6 Quelqu'un a terminé le TP de demain?
+PUB 500 1 Bienvenue sur le réseau de Amal et Nour!
+PUB 500 5 Cours d'algo demain a 8:30
+PUB 500 9 N'oubliez pas le rendu du projet
+PUB 500 14 Les listes chainées, c'est facile avec un dessin
+PUB 600 8 Match de foot ce soir
+PUB 700 10 Je cherche un binome pour le projet
+PUB 800 13 Nouveau sur le réseau, bonjour!
+PUB 900 15 Bravo a toute l'équipe

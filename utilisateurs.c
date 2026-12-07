@@ -9,26 +9,18 @@ long prochain_horodatage(void)
 {
     return ++horloge;
 }
-
-/* ================================================================== */
-/*  TÂCHE 2 (partie bas niveau) : liste chaînée d'entiers              */
-/* ================================================================== */
-
 int liste_contient(const Maillon *tete, int id)
 {
     for (; tete; tete = tete->suivant)
         if (tete->id == id) return 1;
     return 0;
 }
-
 int liste_taille(const Maillon *tete)
 {
     int n = 0;
     for (; tete; tete = tete->suivant) n++;
     return n;
 }
-
-/* Ajout en fin de liste (ordre d'ajout conservé). 0 si doublon. */
 int liste_ajouter(Maillon **tete, int id)
 {
     Maillon *m, **p;
@@ -42,7 +34,6 @@ int liste_ajouter(Maillon **tete, int id)
     *p = m;
     return 1;
 }
-
 int liste_supprimer(Maillon **tete, int id)
 {
     Maillon **p = tete, *d;
@@ -53,7 +44,6 @@ int liste_supprimer(Maillon **tete, int id)
     free(d);
     return 1;
 }
-
 void liste_liberer(Maillon **tete)
 {
     while (*tete) {
@@ -62,11 +52,6 @@ void liste_liberer(Maillon **tete)
         free(d);
     }
 }
-
-/* ================================================================== */
-/*  TÂCHE 1 : ABR des utilisateurs                                     */
-/* ================================================================== */
-
 static void liberer_donnees(Utilisateur *u)
 {
     Publication *p = u->publications;
@@ -80,8 +65,6 @@ static void liberer_donnees(Utilisateur *u)
     u->publications = NULL;
     u->nb_publications = 0;
 }
-
-/* *ok = 1 si inséré, 0 si l'ID existe déjà (ou erreur mémoire) */
 Noeud *abr_inserer(Noeud *racine, int id, const char *nom, int *ok)
 {
     if (!racine) {
@@ -97,15 +80,12 @@ Noeud *abr_inserer(Noeud *racine, int id, const char *nom, int *ok)
     else                        *ok = 0;
     return racine;
 }
-
 Noeud *abr_rechercher(Noeud *racine, int id)
 {
     while (racine && racine->u.id != id)
         racine = (id < racine->u.id) ? racine->gauche : racine->droite;
     return racine;
 }
-
-/* Détache le minimum du sous-arbre et le renvoie dans *min (sans le libérer) */
 static Noeud *detacher_min(Noeud *n, Noeud **min)
 {
     if (!n->gauche) {
@@ -115,7 +95,6 @@ static Noeud *detacher_min(Noeud *n, Noeud **min)
     n->gauche = detacher_min(n->gauche, min);
     return n;
 }
-
 Noeud *abr_supprimer(Noeud *racine, int id, int *ok)
 {
     if (!racine) return NULL;
@@ -141,7 +120,6 @@ Noeud *abr_supprimer(Noeud *racine, int id, int *ok)
     }
     return racine;
 }
-
 void abr_liberer(Noeud *racine)
 {
     if (!racine) return;
@@ -150,7 +128,6 @@ void abr_liberer(Noeud *racine)
     liberer_donnees(&racine->u);
     free(racine);
 }
-
 void abr_afficher_infixe(const Noeud *racine)
 {
     if (!racine) return;
@@ -161,8 +138,6 @@ void abr_afficher_infixe(const Noeud *racine)
            racine->u.nb_publications);
     abr_afficher_infixe(racine->droite);
 }
-
-/* Après suppression d'un utilisateur, on retire son ID de toutes les listes */
 void abr_retirer_references(Noeud *racine, int id)
 {
     if (!racine) return;
@@ -171,12 +146,6 @@ void abr_retirer_references(Noeud *racine, int id)
     abr_retirer_references(racine->gauche, id);
     abr_retirer_references(racine->droite, id);
 }
-
-/* ================================================================== */
-/*  TÂCHE 2 : relations                                                */
-/* ================================================================== */
-
-/* Retourne : 1 ok, 0 impossible (inconnu, soi-même, déjà présent) */
 int ajouter_ami(Noeud *racine, int id1, int id2)
 {
     Noeud *a = abr_rechercher(racine, id1), *b = abr_rechercher(racine, id2);
@@ -185,7 +154,6 @@ int ajouter_ami(Noeud *racine, int id1, int id2)
     liste_ajouter(&b->u.amis, id1);          /* relation symétrique */
     return 1;
 }
-
 int supprimer_ami(Noeud *racine, int id1, int id2)
 {
     Noeud *a = abr_rechercher(racine, id1), *b = abr_rechercher(racine, id2);
@@ -194,21 +162,18 @@ int supprimer_ami(Noeud *racine, int id1, int id2)
     liste_supprimer(&b->u.amis, id1);
     return 1;
 }
-
 int s_abonner(Noeud *racine, int id, int id_cible)
 {
     Noeud *a = abr_rechercher(racine, id), *b = abr_rechercher(racine, id_cible);
     if (!a || !b || id == id_cible) return 0;
     return liste_ajouter(&a->u.abonnements, id_cible);
 }
-
 int se_desabonner(Noeud *racine, int id, int id_cible)
 {
     Noeud *a = abr_rechercher(racine, id);
     if (!a) return 0;
     return liste_supprimer(&a->u.abonnements, id_cible);
 }
-
 static void afficher_liste_noms(Noeud *racine, const Maillon *l)
 {
     if (!l) { printf("    (aucun)\n"); return; }
@@ -217,7 +182,6 @@ static void afficher_liste_noms(Noeud *racine, const Maillon *l)
         printf("    - [%d] %s\n", l->id, n ? n->u.nom : "?");
     }
 }
-
 void afficher_relations(Noeud *racine, const Utilisateur *u)
 {
     printf("Relations de %s [%d]\n  Amis (%d) :\n", u->nom, u->id, liste_taille(u->amis));
@@ -225,11 +189,6 @@ void afficher_relations(Noeud *racine, const Utilisateur *u)
     printf("  Abonnements (%d) :\n", liste_taille(u->abonnements));
     afficher_liste_noms(racine, u->abonnements);
 }
-
-/* ================================================================== */
-/*  TÂCHE 3 : pile de publications + fil d'actualité                   */
-/* ================================================================== */
-
 int pile_empiler(Utilisateur *u, const char *contenu, long horodatage)
 {
     Publication *p = malloc(sizeof *p);
@@ -242,7 +201,6 @@ int pile_empiler(Utilisateur *u, const char *contenu, long horodatage)
     if (horodatage > horloge) horloge = horodatage;
     return 1;
 }
-
 int pile_depiler(Utilisateur *u)
 {
     Publication *p = u->publications;
@@ -252,7 +210,6 @@ int pile_depiler(Utilisateur *u)
     u->nb_publications--;
     return 1;
 }
-
 void afficher_publications(const Utilisateur *u)
 {
     const Publication *p = u->publications;
@@ -261,12 +218,6 @@ void afficher_publications(const Utilisateur *u)
     for (; p; p = p->suivant)
         printf("  #%ld : %s\n", p->horodatage, p->contenu);
 }
-
-/*
- * Fusion de k piles triées (par horodatage décroissant) : à chaque étape
- * on prend la tête la plus récente parmi les k sources, on l'enfile dans
- * la File du fil d'actualité. Les sources = amis + abonnements (sans doublon).
- */
 int construire_timeline(Noeud *racine, const Utilisateur *u, File *f, int limite)
 {
     int nb = liste_taille(u->amis) + liste_taille(u->abonnements);
@@ -296,7 +247,6 @@ int construire_timeline(Noeud *racine, const Utilisateur *u, File *f, int limite
             }
         }
     }
-
     while (total < limite) {
         int i, best = -1;
         ItemTimeline it;
@@ -316,7 +266,6 @@ int construire_timeline(Noeud *racine, const Utilisateur *u, File *f, int limite
     free(auteurs);
     return total;
 }
-
 void afficher_timeline(File *f)
 {
     ItemTimeline it;
@@ -324,13 +273,6 @@ void afficher_timeline(File *f)
     while (file_defiler(f, &it))
         printf("  #%ld  %s [%d] : %s\n", it.horodatage, it.nom_auteur, it.id_auteur, it.contenu);
 }
-
-/* ================================================================== */
-/*  TÂCHE 4 : persistance                                              */
-/* ================================================================== */
-
-/* --- utilisateurs.bin : parcours préfixé avec marqueur 1 (noeud) / 0 (vide)
-       => la forme exacte de l'ABR est conservée --- */
 static int ecrire_abr(FILE *f, const Noeud *n)
 {
     unsigned char marqueur = n ? 1 : 0;
@@ -340,7 +282,6 @@ static int ecrire_abr(FILE *f, const Noeud *n)
     if (fwrite(n->u.nom, 1, MAX_NOM, f) != MAX_NOM) return 0;
     return ecrire_abr(f, n->gauche) && ecrire_abr(f, n->droite);
 }
-
 static Noeud *lire_abr(FILE *f, int *ok)
 {
     unsigned char marqueur;
@@ -358,9 +299,6 @@ static Noeud *lire_abr(FILE *f, int *ok)
     if (*ok) n->droite = lire_abr(f, ok);
     return n;
 }
-
-/* --- relations.txt : une ligne par utilisateur
-       USER <id> AMIS <n> <ids...> ABONNEMENTS <m> <ids...> --- */
 static void ecrire_relations(FILE *f, const Noeud *n)
 {
     const Maillon *m;
@@ -373,16 +311,12 @@ static void ecrire_relations(FILE *f, const Noeud *n)
     ecrire_relations(f, n->gauche);
     ecrire_relations(f, n->droite);
 }
-
-/* --- publications.txt : PUB <id> <horodatage> <texte>, de la plus
-       ancienne à la plus récente pour reconstruire la pile à l'identique --- */
 static void ecrire_pile_inverse(FILE *f, int id, const Publication *p)
 {
     if (!p) return;
     ecrire_pile_inverse(f, id, p->suivant);
     fprintf(f, "PUB %d %ld %s\n", id, p->horodatage, p->contenu);
 }
-
 static void ecrire_publications(FILE *f, const Noeud *n)
 {
     if (!n) return;
@@ -390,7 +324,6 @@ static void ecrire_publications(FILE *f, const Noeud *n)
     ecrire_publications(f, n->gauche);
     ecrire_publications(f, n->droite);
 }
-
 int sauvegarder_tout(const Noeud *racine)
 {
     FILE *f;
@@ -412,7 +345,6 @@ int sauvegarder_tout(const Noeud *racine)
     ok &= (fclose(f) == 0);
     return ok;
 }
-
 static void charger_relations(Noeud *racine)
 {
     FILE *f = fopen(FICHIER_RELATIONS, "r");
@@ -432,7 +364,6 @@ static void charger_relations(Noeud *racine)
     }
     fclose(f);
 }
-
 static void charger_publications(Noeud *racine)
 {
     FILE *f = fopen(FICHIER_PUBLICATIONS, "r");
@@ -449,7 +380,6 @@ static void charger_publications(Noeud *racine)
     }
     fclose(f);
 }
-
 Noeud *charger_tout(void)
 {
     Noeud *racine = NULL;
@@ -467,21 +397,13 @@ Noeud *charger_tout(void)
     charger_publications(racine);
     return racine;
 }
-
-/* ================================================================== */
-/*  TÂCHE SUPPLÉMENTAIRE : suggestions, amis communs, statistiques     */
-/* ================================================================== */
-
 typedef struct { int id; int communs; } Suggestion;
-
 static int cmp_suggestion(const void *a, const void *b)
 {
     const Suggestion *x = a, *y = b;
     if (y->communs != x->communs) return y->communs - x->communs;
     return x->id - y->id;
 }
-
-/* Amis d'amis qui ne sont pas déjà amis, classés par nb d'amis en commun */
 int suggerer_amis(Noeud *racine, const Utilisateur *u)
 {
     Suggestion *tab = NULL;
@@ -518,7 +440,6 @@ int suggerer_amis(Noeud *racine, const Utilisateur *u)
     free(tab);
     return n;
 }
-
 int amis_communs(Noeud *racine, const Utilisateur *a, const Utilisateur *b)
 {
     int n = 0;
@@ -534,16 +455,9 @@ int amis_communs(Noeud *racine, const Utilisateur *a, const Utilisateur *b)
     if (n == 0) printf("  (aucun)\n");
     return n;
 }
-
-/* ================================================================== */
-/*  Statistiques                                                       */
-/* ================================================================== */
-
 typedef struct {
     int nb_users, nb_pubs, total_amis, total_abos;
 } Stats;
-
-/* Nombre d'utilisateurs abonnés à l'ID donné */
 static int compter_abonnes(const Noeud *n, int id)
 {
     if (!n) return 0;
@@ -551,15 +465,12 @@ static int compter_abonnes(const Noeud *n, int id)
          + compter_abonnes(n->gauche, id)
          + compter_abonnes(n->droite, id);
 }
-
-/* critere : 0 = amis, 1 = abonnés, 2 = publications */
 static int valeur(const Noeud *racine, const Utilisateur *u, int critere)
 {
     if (critere == 0) return liste_taille(u->amis);
     if (critere == 1) return compter_abonnes(racine, u->id);
     return u->nb_publications;
 }
-
 static void totaux(const Noeud *n, Stats *s)
 {
     if (!n) return;
@@ -570,7 +481,6 @@ static void totaux(const Noeud *n, Stats *s)
     s->total_abos += liste_taille(n->u.abonnements);
     totaux(n->droite, s);
 }
-
 static int maximum(const Noeud *racine, const Noeud *n, int critere)
 {
     int m, g, d;
@@ -582,8 +492,6 @@ static int maximum(const Noeud *racine, const Noeud *n, int critere)
     if (d > m) m = d;
     return m;
 }
-
-/* Affiche tous les utilisateurs qui ont la valeur maximale (ex aequo) */
 static void noms_au_max(const Noeud *racine, const Noeud *n,
                         int critere, int max, int *nb)
 {
@@ -595,7 +503,6 @@ static void noms_au_max(const Noeud *racine, const Noeud *n,
     }
     noms_au_max(racine, n->droite, critere, max, nb);
 }
-
 static void afficher_leader(const Noeud *racine, const char *titre,
                             int critere, const char *unite)
 {
@@ -609,19 +516,16 @@ static void afficher_leader(const Noeud *racine, const char *titre,
     noms_au_max(racine, racine, critere, max, &nb);
     printf(" (%d %s)\n", max, unite);
 }
-
 void afficher_statistiques(const Noeud *racine)
 {
     Stats s;
     memset(&s, 0, sizeof s);
     totaux(racine, &s);
-
     printf("========== STATISTIQUES ==========\n");
     if (s.nb_users == 0) {
         printf("  (réseau vide)\n");
         return;
     }
-
     printf("  Utilisateurs   : %d\n", s.nb_users);
     printf("  Amitiés        : %d\n", s.total_amis / 2);
     printf("  Abonnements    : %d\n", s.total_abos);
@@ -632,9 +536,6 @@ void afficher_statistiques(const Noeud *racine)
     afficher_leader(racine, "Plus actif    ", 2, "publications");
     printf("==================================\n");
 }
-
-/* ---- Profil détaillé d'un utilisateur ---- */
-
 static void lister_abonnes(const Noeud *n, int id, int *nb)
 {
     if (!n) return;
@@ -645,7 +546,6 @@ static void lister_abonnes(const Noeud *n, int id, int *nb)
     }
     lister_abonnes(n->droite, id, nb);
 }
-
 void afficher_profil(Noeud *racine, const Utilisateur *u)
 {
     int nb = 0;

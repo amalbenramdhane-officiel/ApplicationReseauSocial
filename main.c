@@ -51,11 +51,11 @@ static Noeud *demander_utilisateur(Noeud *racine, const char *invite)
 static void afficher_menu(void)
 {
     printf("\n");
-    printf("        RESEAU SOCIAL \n");
+    printf("        RESEAU SOCIAL TN \n");
     printf("========================================\n");
     printf("  1. Gestion des utilisateurs\n");
     printf("  2. Gestion des relations\n");
-    printf("  3. Publications et Timeline\n");
+    printf("  3. Publications et Fil d'actualité\n");
     printf("  4. Analyses du reseau\n");
     printf("----------------------------------------\n");
     printf("  0. Quitter\n");
@@ -90,12 +90,12 @@ static void afficher_sous_menu(int categorie)
 
         case 3:
             printf("========================================\n");
-            printf("        PUBLICATIONS ET TIMELINE\n");
+            printf("        PUBLICATIONS ET Fil d'actualité\n");
             printf("========================================\n");
             printf(" 10. Publier un message\n");
             printf(" 11. Afficher les publications\n");
             printf(" 12. Supprimer la derniere publication\n");
-            printf(" 13. Fil d'actualite (Timeline)\n");
+            printf(" 13. Fil d'actualite\n");
             break;
 
         case 4:
@@ -119,7 +119,7 @@ static const char *nom_categorie(int c)
     {
         case 1: return "Gestion des utilisateurs";
         case 2: return "Gestion des relations";
-        case 3: return "Publications et Timeline";
+        case 3: return "Publications et Fil d'actualité";
         case 4: return "Analyses du reseau";
         default: return "";
     }
@@ -153,8 +153,10 @@ int main(void)
     int choix = -1;
     int categorie = 0;   
 
-    if (!racine)
-        printf("\nAucune donnee trouvee : reseau vide.\n");
+    if (racine)
+        printf("  -> Données chargées avec succés\n");
+    else
+        printf("  -> Aucune donnée trouvée : réseau vide\n");
 
     while (1)
     {
@@ -168,7 +170,7 @@ int main(void)
 
             if (categorie < 1 || categorie > 4)
             {
-                printf("\n  -> Categorie invalide.\n");
+                printf("  -> Categorie invalide.\n");
                 categorie = 0;
                 continue;
             }
@@ -185,7 +187,7 @@ int main(void)
 
         if (!operation_valide(categorie, choix))
         {
-            printf("\n  -> Operation invalide pour cette categorie.\n");
+            printf("  -> Operation invalide pour cette categorie.\n");
             continue;                 
         }
 
@@ -210,23 +212,23 @@ int main(void)
                 }
                 racine = abr_inserer(racine, id, nom, &ok);
                 printf(ok
-                    ? "  -> Utilisateur ajoute.\n"
-                    : "  -> Cet ID existe deja.\n");
+                    ? "  -> Utilisateur ajouté.\n"
+                    : "  -> Cet ID existe déjà.\n");
 
                 break;
             }
             case 2:
             {
                 Noeud *n = demander_utilisateur(
-                    racine, "ID a rechercher : ");
+                    racine, "ID à rechercher : ");
                 if (n)
-                    printf("  -> Trouve : [%d] %s\n",
+                    printf("  -> Trouvé : [%d] %s\n",
                            n->u.id, n->u.nom);
                 break;
             }
             case 3:
             {
-                int id = lire_entier("ID a supprimer : ");
+                int id = lire_entier("ID à supprimer : ");
                 int ok = 0;
                 if (id <= 0)
                 {
@@ -237,8 +239,8 @@ int main(void)
                 if (ok)
                 {
                     abr_retirer_references(racine, id);
-                    printf("  -> Utilisateur supprime.\n");
-                    printf("  -> References retirees des relations.\n");
+                    printf("  -> Utilisateur supprimé.\n");
+                    printf("  -> References retirées des relations.\n");
                 }
                 else
                 {
@@ -279,7 +281,7 @@ int main(void)
                 else
                     r = se_desabonner(racine, a, b);
                 printf(r
-                    ? "  -> Operation effectuee.\n"
+                    ? "  -> Operation effectuée.\n"
                     : "  -> Impossible : verifiez les IDs ou la relation.\n");
                 break;
             }
@@ -325,7 +327,7 @@ int main(void)
                 if (n)
                 {
                     printf(pile_depiler(&n->u)
-                        ? "  -> Derniere publication supprimee.\n"
+                        ? "  -> Dérniere publication supprimée.\n"
                         : "  -> Aucune publication.\n");
                 }
                 break;
@@ -352,11 +354,11 @@ int main(void)
                     int nb = suggerer_amis(racine, &n->u);
                     if (nb > 0)
                     {
-                        int id = lire_entier("ID a ajouter comme ami (0 = non) : ");
+                        int id = lire_entier("ID à ajouter comme ami (0 = non) : ");
                         if (id > 0)
                             printf(ajouter_ami(racine, n->u.id, id)
-                                ? "  -> Ami ajoute.\n"
-                                : "  -> Impossible : ID invalide ou deja ami.\n");
+                                ? "  -> Ami ajouté.\n"
+                                : "  -> Impossible : ID invalide ou déjà ami.\n");
                     }
                 }
                 break;
@@ -379,7 +381,7 @@ int main(void)
                         lire_ligne("", rep, sizeof rep);
                         if (rep[0] == 'o' || rep[0] == 'O')
                             printf(ajouter_ami(racine, a->u.id, b->u.id)
-                                ? "  -> Ami ajoute.\n"
+                                ? "  -> Ami ajouté.\n"
                                 : "  -> Impossible d'ajouter cet ami.\n");
                     }
                 }
@@ -417,9 +419,9 @@ int main(void)
 
     printf("\n");
     if (sauvegarder_tout(racine))
-        printf("Donnees sauvegardées. Au revoir !\n");
+        printf("-> Données sauvegardées \n--- Au revoir! ---\n");
     else
-        printf("Erreur lors de la sauvegarde.\n");
+        printf("-> Erreur lors de la sauvegarde\n");
     abr_liberer(racine);
     return 0;
 }
