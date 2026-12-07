@@ -17,9 +17,9 @@ typedef struct CelluleFile {
 } CelluleFile;
 
 typedef struct File {
-    CelluleFile *tete;    
-    CelluleFile *queue;    
-    int      taille;
+    CelluleFile *tete;
+    CelluleFile *queue;
+    int taille;
 } File;
 
 void file_init(File *f);
