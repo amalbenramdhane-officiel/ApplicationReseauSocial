@@ -4,7 +4,7 @@ Une application console développée en langage C qui simule le fonctionnement d
 
 Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements), ainsi que la publication de messages et la consultation du fil d'actualité.
 
---- Fonctionnalités ----------------------------------------------------------------------
+--- **Fonctionnalités** --------------------------------------------------------------------
     
     * Gestion des utilisateurs : ajouter, rechercher, supprimer et afficher les utilisateurs (recherche par ID).
 
@@ -29,7 +29,7 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
     * Statistiques et profils : 
     consulter les statistiques globales du réseau et les profils détaillés des utilisateurs.
 
---- Structure du projet ------------------------------------------------------------------
+--- **Structure du projet** ----------------------------------------------------------------
 
     ApplicationReseauSocial/
     │
@@ -44,7 +44,7 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
     ├── relations.txt       -> Fichier généré : stockage des amis et abonnements
     └── publications.txt    -> Fichier généré : stockage des publications
 
---- Compilation et exécution -------------------------------------------------------------
+--- **Compilation et exécution** -----------------------------------------------------------
     
     Prérequis:
         *Un compilateur C (GCC)
@@ -52,10 +52,10 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
     Compilation:
         gcc main.c utilisateurs.c file.c -o main.exe
     Exécution:
-        main.exe (sur windows)
-        .\main.exe (sur linux)
+        .\main.exe (sur windows PowerShell)
+        ./main.exe (sur linux)
 
---- Structures de données ---------------------------------------------------------------
+--- **Structures de données** -------------------------------------------------------------
 
    L'application repose sur plusieurs structures de données fondamentales :
 
@@ -93,7 +93,7 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
                     - Répéter l'opération jusqu'à obtenir 10 publications ou jusqu'à épuisement des publications.
             -> La file fonctionne selon le principe FIFO (First In, First Out) : les publications sont affichées dans l'ordre dans lequel elles ont été ajoutées à la file.
 
---- Persistance des données --------------------------------------------------------------
+---**Persistance des données** ------------------------------------------------------------
 
     * La gestion des fichiers permet de conserver les données du réseau social après plusieurs exécutions du programme.
     * Chargement automatique : au démarrage, le programme récupère les données enregistrées dans les fichiers.
@@ -129,7 +129,7 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
 
             Chaque ligne contient l'ID de l'auteur, l'horodatage logique et le contenu de la publication.
 
---- Gestion des erreurs et limites ------------------------------------------------------
+--- **Gestion des erreurs et limites** ----------------------------------------------------
 
     * Si le fichier utilisateurs.bin est corrompu, le programme affiche un avertissement et démarre avec un réseau vide.
 
@@ -137,7 +137,7 @@ Elle permet de gérer les utilisateurs, leurs relations (amitiés et abonnements
 
     * Une fermeture brutale du programme peut entraîner la perte des modifications effectuées pendant la session.
 
---- Analyses du réseau ------------------------------------------------------------------
+--- **Analyses du réseau** ----------------------------------------------------------------
 
     Cette partie englobe les fonctionnalités d'analyse et d'exploitation des relations entre utilisateurs.
 
@@ -180,5 +180,5 @@ Ce travail nous a également permis de renforcer nos compétences en programmati
 Projet réalisé par :
     Amal Ben Ramdhane
     Nour Saghroun
-    
+
 Dans le cadre du projet de Programmation en langage C.
